@@ -15,9 +15,25 @@
 
 SYSTEMC ?= /usr
 SYSTEMC_HOME ?= $(SYSTEMC)
+# SystemC requires C++17 or newer; CXX_STD must match the standard SystemC was built with.
+CXX_STD ?= c++17
+ifneq ($(filter %++98 %++03 %++0x %++11 %++1y %++14,$(CXX_STD)),)
+$(error CXX_STD=$(CXX_STD) is too old; SystemC requires C++17 or newer)
+endif
 
-PYTHON ?= $(shell command -v python3)
-SIM_KIND ?= icarus
+# Python interpreter with cocotb 2.x: PYTHON=<python> if given, else python3 if
+# it can import cocotb, else the interpreter of the uv project environment.
+ifeq ($(origin PYTHON),undefined)
+PYTHON := $(shell python3 -c 'import cocotb_tools' 2>/dev/null && command -v python3 || (command -v uv >/dev/null 2>&1 && uv run python -c 'import sys; print(sys.executable)' 2>/dev/null) || command -v python3)
+endif
+export PYTHON
+
+# TESTCASE=a,b runs exactly the cocotb tests named a and b.
+comma := ,
+TEST_FILTER = $(if $(TESTCASE),(^|\.)($(subst $(comma),|,$(TESTCASE)))\Z)
+
+SIM ?= icarus
+SIM_KIND ?= $(SIM)
 MODEL ?= rtl
 SCVPI_LOG ?= 0
 TRACE ?= 0
@@ -35,7 +51,7 @@ SIM_EXE := $(BUILD_DIR)/TINYALU_REG_SC
 
 COCOTB_CMD := $(PYTHON) -m cocotb_tools.config
 COCOTB_LIB_DIR := $(shell $(COCOTB_CMD) --lib-dir 2>/dev/null)
-VPI_SO := $(shell $(COCOTB_CMD) --lib-name-path vpi icarus 2>/dev/null)
+VPI_SO := $(shell $(COCOTB_CMD) --lib-name-path vpi $(SIM_KIND) 2>/dev/null)
 
 COCOTB_LIBPYTHON := $(shell $(COCOTB_CMD) --libpython 2>/dev/null)
 COCOTB_LIBPYTHON_DIR := $(dir $(COCOTB_LIBPYTHON))
@@ -73,6 +89,7 @@ LD_PATH_VALUE := $(COCOTB_LIBPYTHON_DIR):$(subst $(space),:,$(SYSTEMC_LIB_DIRS))
 
 CMAKE_ARGS := \
 	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_CXX_STANDARD=$(lastword $(subst ++, ,$(CXX_STD))) \
 	-DCMAKE_PREFIX_PATH=$(SYSTEMC_HOME) \
 	-DSystemC_LIBRARY=$(firstword $(SYSTEMC_LIB_DIRS))/libsystemc.so \
 	-DSystemC_INCLUDE_DIR=$(SYSTEMC_HOME)/include
@@ -108,11 +125,13 @@ ifeq ($(SIM_MODE),hdl)
 		TOPLEVEL=$(TOPLEVEL) \
 		TOPLEVEL_LANG=$(TOPLEVEL_LANG) \
 		COCOTB_TEST_MODULES=tests.testbench \
-		COCOTB_TESTCASE=$(TESTCASE) \
+		TESTCASE= \
+		$(if $(TESTCASE),COCOTB_TEST_FILTER="'$(TEST_FILTER)'") \
 		COCOTB_RANDOM_SEED=$(RANDOM_SEED) \
 		PLUSARGS="$(PLUSARGS) $(if $(filter 1,$(TRACE)),+trace +trace_file=$(TRACE_DIR)/hdl.vcd,)"
 else
-	@echo "Running tinyalu_reg ($(MODEL))..."
+	@test -n "$(VPI_SO)" || (echo "No cocotb VPI library found for SIM=$(SIM_KIND)"; exit 1)
+	@echo "Running tinyalu_reg ($(MODEL), SIM=$(SIM_KIND))..."
 	@rm -f $(RESULTS_FILE)
 	@env \
 		PATH="$$(dirname "$(PYTHON)"):$$PATH" \
@@ -122,7 +141,7 @@ else
 		COCOTB_TEST_MODULES=tests.testbench \
 		COCOTB_RESULTS_FILE="$(RESULTS_FILE)" \
 		COCOTB_RANDOM_SEED="$(RANDOM_SEED)" \
-		$(if $(TESTCASE),COCOTB_TESTCASE="$(TESTCASE)",) \
+		$(if $(TESTCASE),COCOTB_TEST_FILTER='$(TEST_FILTER)',) \
 		TOPLEVEL="$(TOPLEVEL)" \
 		TOPLEVEL_LANG="$(TOPLEVEL_LANG)" \
 		BUS_BACKEND="$(BUS_BACKEND)" \
@@ -178,9 +197,10 @@ trace:
 show-config:
 	@echo "MODEL=$(MODEL)"
 	@echo "SYSTEMC_HOME=$(SYSTEMC_HOME)"
+	@echo "CXX_STD=$(CXX_STD)"
 	@echo "SYSTEMC_LIB_DIRS=$(SYSTEMC_LIB_DIRS)"
 	@echo "PYTHON=$(PYTHON)"
-	@echo "SIM_KIND=$(SIM_KIND)"
+	@echo "SIM=$(SIM_KIND)"
 	@echo "MODEL_DIR=$(MODEL_DIR)"
 	@echo "BUILD_DIR=$(BUILD_DIR)"
 	@echo "BUS_BACKEND=$(BUS_BACKEND)"
@@ -203,9 +223,16 @@ help:
 	@echo "  clean                   - Remove generated files"
 	@echo ""
 	@echo "Common variables:"
-	@echo "  RANDOM_SEED=<n>         - Set the cocotb random seed"
-	@echo "  TESTCASE=<name>         - Run one cocotb test"
-	@echo "  SIM_KIND=<simulator>    - Select the HDL simulator for run-hdl"
+	@echo "  RANDOM_SEED=<n>         - Set the cocotb random seed (default: 12345)"
+	@echo "  TESTCASE=<names>        - Run only the named cocotb test(s), comma-separated"
+	@echo "  SIM=<simulator>         - HDL simulator for run-hdl; cocotb VPI library"
+	@echo "                            flavor for the SystemC models (default: icarus)"
+	@echo "  SIM_KIND=<simulator>    - Deprecated alias for SIM"
+	@echo "  SYSTEMC=<path>          - SystemC install prefix (default: /usr)"
+	@echo "  CXX_STD=<std>           - C++ standard, c++17 or newer (default: c++17);"
+	@echo "                            must match the standard SystemC was built with"
+	@echo "  PYTHON=<python>         - Python with cocotb 2.x (default: python3 if it"
+	@echo "                            has cocotb, else the uv project environment)"
 	@echo "  MODEL=hdl|rtl|tlm       - Select the model used by trace"
 	@echo "  TRACE_DIR=<path>        - Set the trace output directory"
 

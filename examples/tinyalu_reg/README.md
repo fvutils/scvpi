@@ -73,6 +73,15 @@ Run a specific test:
 make run-sc-tlm TESTCASE=AluTest RANDOM_SEED=12345
 ```
 
+Select a different simulator with `SIM` (default: `icarus`). For
+`run-hdl` this is the HDL simulator; for the SystemC models it selects
+the cocotb VPI library flavor loaded by the SystemC executable:
+
+```bash
+make run-hdl SIM=verilator RANDOM_SEED=12345
+make run-sc-rtl SIM=verilator RANDOM_SEED=12345
+```
+
 Generate waveform traces:
 
 ```bash
@@ -85,7 +94,8 @@ make trace MODEL=tlm RANDOM_SEED=12345
 
 ### HDL RTL
 
-Runs the SystemVerilog TinyALU implementation using Icarus Verilog.
+Runs the SystemVerilog TinyALU implementation using Icarus Verilog
+(or the simulator selected with `SIM`).
 
 ### SystemC RTL
 

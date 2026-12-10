@@ -7,7 +7,7 @@ direct call into Python is made from the initiator's `b_transport()`.
 ## Run
 
 Use the same C++ standard and SystemC library as the host executable
-(C++17 and SystemC 3.0.2 for this example). CMake discovers SystemC through
+(C++17 by default, overridable with `CXX_STD`, and SystemC 3.0.2 for this example). CMake discovers SystemC through
 its installed `SystemCLanguage` package. Python development headers and a
 shared Python library are required for the cocotb example.
 
@@ -23,7 +23,11 @@ make -C examples/tlm_target run SYSTEMC=/path/to/systemc PYTHON=/path/to/python
 require Python development files or cocotb. `run` checks cocotb's results
 XML and fails if the test fails or no results are produced. No HDL
 simulator executable is required: the SystemC executable loads cocotb's
-VPI library directly.
+VPI library directly. `run` is the default target and supports the same
+`SIM`, `RANDOM_SEED`, `TESTCASE` and `run-<sim>` options as the other
+examples; `SYSTEMC` defaults to `/usr`, and `PYTHON` defaults to `python3`
+if it can import cocotb, otherwise to the `uv` project environment. See
+`make -C examples/tlm_target help`.
 
 ## C++ target
 

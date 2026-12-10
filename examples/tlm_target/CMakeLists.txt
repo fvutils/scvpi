@@ -8,7 +8,12 @@ find_package(
     COMPONENTS Interpreter Development
     QUIET)
 
-set(CMAKE_CXX_STANDARD 17)
+# SystemC requires C++17 or newer; pass -DCMAKE_CXX_STANDARD=<n> to match SystemC's build.
+if(NOT CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 17)
+elseif(CMAKE_CXX_STANDARD EQUAL 98 OR CMAKE_CXX_STANDARD LESS 17)
+    message(FATAL_ERROR "SystemC requires C++17 or newer (CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD})")
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_definitions(SC_INCLUDE_DYNAMIC_PROCESSES)

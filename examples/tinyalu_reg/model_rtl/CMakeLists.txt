@@ -5,6 +5,14 @@ set(SCVPI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 
 project(tinyalu_reg_sc CXX)
 
+# SystemC requires C++17 or newer; pass -DCMAKE_CXX_STANDARD=<n> to match SystemC's build.
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+elseif(CMAKE_CXX_STANDARD EQUAL 98 OR CMAKE_CXX_STANDARD LESS 17)
+  message(FATAL_ERROR "SystemC requires C++17 or newer (CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD})")
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
@@ -12,9 +20,6 @@ endif()
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
 
 find_package(SystemC 3.0.2 REQUIRED)
-
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 
 include_directories(
     include
