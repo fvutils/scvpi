@@ -108,9 +108,9 @@ A SystemC implementation of the official PyUVM TinyALU example.
 
 ### examples/tinyalu_reg
 
-Demonstrates reuse of the same PyUVM register-model verification
-environment across HDL RTL, SystemC RTL, and SystemC TLM
-implementations.
+Based on the PyUVM TinyALU_reg example. Demonstrates reuse of the same
+PyUVM register-model verification environment across HDL RTL, SystemC
+RTL, and SystemC TLM implementations.
 
 ### examples/tlm_target
 
@@ -146,6 +146,9 @@ make -C examples/tinyalu_reg run-hdl RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-rtl RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-tlm RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-tlm-target-wait RANDOM_SEED=12345
+
+make -C examples/tlm_target test-native
+make -C examples/tlm_target run RANDOM_SEED=12345
 ```
 
 All example Makefiles share a common interface:
@@ -175,8 +178,9 @@ make -C examples/TinyALU_SystemC run TESTCASE=AluTest
 > testbench to interact directly with the SystemC executable.
 >
 > The `run-hdl` target compiles and simulates the SystemVerilog TinyALU
-> using Icarus Verilog, and therefore requires the `iverilog` and `vvp`
-> executables to be installed and available on your `PATH`.
+> using Icarus Verilog by default (select another simulator with `SIM`),
+> and therefore requires the `iverilog` and `vvp` executables to be
+> installed and available on your `PATH`.
 >
 > The `run-sc-rtl`, `run-sc-tlm`, and `run-sc-tlm-target-wait` targets
 > execute compiled SystemC models through SCVPI. The `run-sc-tlm` target
@@ -227,7 +231,6 @@ itself, use:
 @software{scvpi,
   author  = {Ballance, Matthew and Arora, Bhavay},
   title   = {{SCVPI}: (System)Verilog {VPI} functions for {SystemC}},
-  version = {0.1.0},
   license = {Apache-2.0},
   url     = {https://github.com/fvutils/scvpi}
 }
@@ -239,5 +242,9 @@ Citation metadata is also provided in [CITATION.cff](CITATION.cff).
 
 ## License
 
-This project is released under the applicable open-source license.
-Third-party examples and testbenches retain their original licenses.
+SCVPI is licensed under the Apache License, Version 2.0; see [LICENSE](LICENSE).
+
+Parts of the `examples/TinyALU_SystemC` and `examples/tinyalu_reg` examples
+are copied or adapted from the TinyALU and TinyALU_reg examples of
+[pyuvm](https://github.com/pyuvm/pyuvm) (Apache-2.0, Copyright 2021 Siemens
+EDA and Ray Salemi). The affected files are marked in their headers.

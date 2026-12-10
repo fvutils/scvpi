@@ -1,3 +1,8 @@
+// Copied from the TinyALU_reg example of pyuvm (unchanged apart from this header):
+// https://github.com/pyuvm/pyuvm/tree/master/examples/TinyALU_reg
+// Original work Copyright 2021 Siemens EDA and Ray Salemi.
+// SPDX-License-Identifier: Apache-2.0
+
 addrmap TinyALUreg {
     name = "TinyALUreg";
     desc = "Register description of TinyALU";

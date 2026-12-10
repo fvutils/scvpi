@@ -21,8 +21,8 @@ The TLM model supports two blocking-transport timing styles:
 
 ## Requirements
 
-- SystemC 3.0.2
-- Python 3.11 or newer
+- SystemC 3.0.2, built with C++17 or newer
+- Python 3.12 or newer
 - uv
 - cocotb 2.x
 - PyUVM

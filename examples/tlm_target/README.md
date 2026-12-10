@@ -7,7 +7,8 @@ direct call into Python is made from the initiator's `b_transport()`.
 ## Run
 
 Use the same C++ standard and SystemC library as the host executable
-(C++17 by default, overridable with `CXX_STD`, and SystemC 3.0.2 for this example). CMake discovers SystemC through
+(C++17 by default, overridable with `CXX_STD`, and SystemC 3.0.2 for this
+example). CMake discovers SystemC through
 its installed `SystemCLanguage` package. Python development headers and a
 shared Python library are required for the cocotb example.
 

@@ -1,3 +1,8 @@
+# Copied from the TinyALU example of pyuvm (unchanged apart from this header):
+# https://github.com/pyuvm/pyuvm/tree/master/examples/TinyALU
+# Original work Copyright 2021 Siemens EDA and Ray Salemi.
+# SPDX-License-Identifier: Apache-2.0
+
 import enum
 import logging
 
