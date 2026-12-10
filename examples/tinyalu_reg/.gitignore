@@ -1,0 +1,26 @@
+# CMake build directories created by the Makefile
+/build_hdl/
+/build_rtl/
+/build_tlm/
+
+# Waveform traces (make trace)
+/traces/
+/model_hdl/traces/
+
+# Leftovers of in-source CMake builds (cmake . inside model_rtl/ or model_tlm/)
+/model_rtl/Makefile
+/model_tlm/Makefile
+/model_*/TINYALU_REG_SC
+
+# Files cocotb's HDL flows write next to model_hdl/Makefile for
+# run-hdl with SIM=xcelium or SIM=questa (Icarus and Verilator use sim_build/)
+/model_hdl/xrun.*
+/model_hdl/xmsim.*
+/model_hdl/gdb_cmd_xmsim
+/model_hdl/qrun*
+/model_hdl/transcript
+/model_hdl/modelsim.ini
+/model_hdl/*.wlf
+/model_hdl/visualizer.log
+/model_hdl/design.bin
+/model_hdl/qwave.db

@@ -32,5 +32,28 @@
 *.app
 
 packages/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+uv.lock
+
+# cocotb / simulation outputs
+results*.xml
+sim_build/
+*.vcd
+*.fst
+
+# Example executables built by the plain-Makefile examples
+/examples/basic/test
+/examples/adder/test
+/examples/TinyALU_SystemC/test
 
