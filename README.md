@@ -68,7 +68,11 @@ Additional signal types can be added as needed.
 
 ## Requirements
 
-- SystemC 3.0.2
+- SystemC 3.0.2, built with C++17 or newer
+- A C++17-capable compiler. All examples compile with `-std=c++17`, even if
+  your compiler defaults to an older standard or you set `CXXFLAGS`. Use
+  `CXX_STD=<std>` (e.g. `c++20`) to match the standard SystemC was built
+  with; standards older than C++17 are rejected.
 - CMake 3.15 or newer
 - Python 3.12 or newer
 - uv
@@ -104,9 +108,9 @@ A SystemC implementation of the official PyUVM TinyALU example.
 
 ### examples/tinyalu_reg
 
-Demonstrates reuse of the same PyUVM register-model verification
-environment across HDL RTL, SystemC RTL, and SystemC TLM
-implementations.
+Based on the PyUVM TinyALU_reg example. Demonstrates reuse of the same
+PyUVM register-model verification environment across HDL RTL, SystemC
+RTL, and SystemC TLM implementations.
 
 ### examples/tlm_target
 
@@ -142,6 +146,28 @@ make -C examples/tinyalu_reg run-hdl RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-rtl RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-tlm RANDOM_SEED=12345
 make -C examples/tinyalu_reg run-sc-tlm-target-wait RANDOM_SEED=12345
+
+make -C examples/tlm_target test-native
+make -C examples/tlm_target run RANDOM_SEED=12345
+```
+
+All example Makefiles share a common interface:
+
+| Target / variable | Meaning |
+| ----------------- | ------- |
+| `make` / `make run` | Build and run the example's default test |
+| `run-<sim>` | Shortcut for `run SIM=<sim>` (`icarus`, `verilator`, `questa`, `xcelium`); not in `tinyalu_reg`, whose run targets select the model |
+| `show-config`, `help`, `clean` | Show configuration, list targets and variables, remove build outputs |
+| `SIM=<simulator>` | cocotb VPI library flavor loaded by the SystemC executable (default: `icarus`); for `tinyalu_reg run-hdl` it selects the HDL simulator |
+| `RANDOM_SEED=<n>` | cocotb random seed (default: `12345`) |
+| `TESTCASE=<names>` | Run only the named cocotb test(s), comma-separated (exact names, via `COCOTB_TEST_FILTER`) |
+| `SYSTEMC=<path>` | SystemC install prefix (default: `/usr`) |
+| `CXX_STD=<std>` | C++ standard, `c++17` or newer (default: `c++17`); must match the standard SystemC was built with |
+| `PYTHON=<python>` | Python with cocotb 2.x (default: `python3` if it can import cocotb, otherwise the `uv` project environment) |
+
+```bash
+make -C examples/adder run SIM=verilator
+make -C examples/TinyALU_SystemC run TESTCASE=AluTest
 ```
 
 > **Note**
@@ -152,8 +178,9 @@ make -C examples/tinyalu_reg run-sc-tlm-target-wait RANDOM_SEED=12345
 > testbench to interact directly with the SystemC executable.
 >
 > The `run-hdl` target compiles and simulates the SystemVerilog TinyALU
-> using Icarus Verilog, and therefore requires the `iverilog` and `vvp`
-> executables to be installed and available on your `PATH`.
+> using Icarus Verilog by default (select another simulator with `SIM`),
+> and therefore requires the `iverilog` and `vvp` executables to be
+> installed and available on your `PATH`.
 >
 > The `run-sc-rtl`, `run-sc-tlm`, and `run-sc-tlm-target-wait` targets
 > execute compiled SystemC models through SCVPI. The `run-sc-tlm` target
@@ -204,7 +231,6 @@ itself, use:
 @software{scvpi,
   author  = {Ballance, Matthew and Arora, Bhavay},
   title   = {{SCVPI}: (System)Verilog {VPI} functions for {SystemC}},
-  version = {0.1.0},
   license = {Apache-2.0},
   url     = {https://github.com/fvutils/scvpi}
 }
@@ -216,5 +242,9 @@ Citation metadata is also provided in [CITATION.cff](CITATION.cff).
 
 ## License
 
-This project is released under the applicable open-source license.
-Third-party examples and testbenches retain their original licenses.
+SCVPI is licensed under the Apache License, Version 2.0; see [LICENSE](LICENSE).
+
+Parts of the `examples/TinyALU_SystemC` and `examples/tinyalu_reg` examples
+are copied or adapted from the TinyALU and TinyALU_reg examples of
+[pyuvm](https://github.com/pyuvm/pyuvm) (Apache-2.0, Copyright 2021 Siemens
+EDA and Ray Salemi). The affected files are marked in their headers.

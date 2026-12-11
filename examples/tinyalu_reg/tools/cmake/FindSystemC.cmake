@@ -165,12 +165,19 @@ function(build_systemc)
 
     message(STATUS "Creating custom SystemC build in: ${SystemC_PREFIX}")
 
+    # Build SystemC with the same C++ standard as the consuming project (ABI must match).
+    if(CMAKE_CXX_STANDARD)
+        set(_systemc_cxx_standard ${CMAKE_CXX_STANDARD})
+    else()
+        set(_systemc_cxx_standard 17)
+    endif()
+
     include(ExternalProject)
     ExternalProject_Add(SystemC
         SOURCE_DIR ${SYSTEMC_HOME}
         PREFIX ${SystemC_PREFIX}
         CMAKE_ARGS
-            "-DCMAKE_CXX_STANDARD=17"
+            "-DCMAKE_CXX_STANDARD=${_systemc_cxx_standard}"
             "-DCMAKE_CXX_STANDARD_REQUIRED=ON"
             "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
             "-DBUILD_SHARED_LIBS=OFF"

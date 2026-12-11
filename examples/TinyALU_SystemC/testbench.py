@@ -1,3 +1,9 @@
+# Adapted from the TinyALU example of pyuvm:
+# https://github.com/pyuvm/pyuvm/tree/master/examples/TinyALU
+# Original work Copyright 2021 Siemens EDA and Ray Salemi.
+# Modified for SCVPI.
+# SPDX-License-Identifier: Apache-2.0
+
 import logging
 import random
 
